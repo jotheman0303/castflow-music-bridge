@@ -28,3 +28,9 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Home Assistant is called only from server functions in `src/lib/home-assistant.functions.ts`, never from the browser. Why: avoids CORS setup in Home Assistant; the functions only allow public https hosts and fixed API paths so they can't be used as an open proxy.
+- Connection settings (address, token, default speaker) stay in the browser's localStorage and are passed per call. Why: single-user tool with no accounts or database.
+- Spotify link parsing lives in the pure module `src/lib/spotify-link.ts` with tests beside it. Why: shared by browser and server.
