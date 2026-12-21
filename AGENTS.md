@@ -31,6 +31,8 @@ use the editor.
 
 ## Project rules
 
-- Home Assistant is called only from server functions in `src/lib/home-assistant.functions.ts`, never from the browser. Why: avoids CORS setup in Home Assistant; the functions only allow public https hosts and fixed API paths so they can't be used as an open proxy.
-- Connection settings (address, token, default speaker) stay in the browser's localStorage and are passed per call. Why: single-user tool with no accounts or database.
+- The app is fully static and is hosted on GitHub Pages (`.github/workflows/pages.yml`, `npm run build:pages`, entry `pages/index.html` → `src/pages-main.tsx`). Do not add server functions or server routes. Why: the owner doesn't want to depend on Lovable's hosting.
+- The browser talks to Home Assistant only through `src/lib/webhook.ts`: a no-cors, form-encoded POST to a Nabu Casa cloudhook (`VITE_HANDOFF_WEBHOOK_URL`, a GitHub Actions secret). Fields: `player`, `media_id` (an `https://open.spotify.com/...` link), `media_type`, `enqueue`. Why: no Home Assistant token on the phone and no CORS setup; the automation behind the webhook only accepts its own speaker list and Spotify links.
+- Speakers are a fixed list in `src/lib/speakers.ts`, mirrored in the automation's `allowed_players`. Only the default speaker is kept in localStorage.
+- UI lives in the router-agnostic `src/components/Handoff.tsx`, rendered by both `src/routes/index.tsx` (Lovable preview) and the Pages entry.
 - Spotify link parsing lives in the pure module `src/lib/spotify-link.ts` with tests beside it. Why: shared by browser and server.

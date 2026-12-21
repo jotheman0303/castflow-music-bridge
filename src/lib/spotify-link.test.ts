@@ -32,3 +32,19 @@ describe("Spotify share links", () => {
     );
   });
 });
+
+describe("webhook fields", () => {
+  it("sends an open.spotify.com link the automation accepts", async () => {
+    const { webhookFields } = await import("./webhook");
+    const item = findSpotifyItem("https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC?si=x");
+    expect(item).not.toBeNull();
+    const fields = webhookFields(item!, "media_player.keuken_3", true);
+    expect(fields).toEqual({
+      player: "media_player.keuken_3",
+      media_id: "https://open.spotify.com/track/4uLU6hMCjMI75M1A2tKUQC",
+      media_type: "track",
+      enqueue: "add",
+    });
+    expect(fields["media_id"]).toMatch(/^https:\/\/open\.spotify\.com\/.+$/);
+  });
+});
